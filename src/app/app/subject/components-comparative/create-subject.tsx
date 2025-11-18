@@ -113,10 +113,17 @@ export function CreateComparativeSubject() {
         formData.append("context", context.trim());
       }
 
-      await uploadFiles(formData);
+      const result = await uploadFiles(formData);
 
       toast.success("Analysis started successfully!");
-      router.push("/app/comparative/analysis");
+      
+      // Redirect to the specific analysis view if we have an ID
+      if (result?.rfp_id) {
+        router.push(`/app/comparative/analysis/${result.rfp_id}`);
+      } else {
+        // Fallback to list page with comparative tab
+        router.push("/app/subject/list");
+      }
     } catch (error: any) {
       console.error("Upload error:", error);
       if (error?.message?.includes("401") || error?.message?.includes("Authentication")) {
@@ -141,8 +148,13 @@ export function CreateComparativeSubject() {
 
   if (loading || analysisLoading) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-white">
-        <LoadingCardSpinner />
+      <div className="flex-col text-lg">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white">
+          <LoadingCardSpinner />
+          <p className="py-2">Analysing, please wait...</p>
+        </div>
+     
+       
       </div>
     );
   }
@@ -153,35 +165,34 @@ export function CreateComparativeSubject() {
     <div className="flex flex-col space-y-8 pb-8 pt-0">
       <div className="flex flex-col justify-center gap-4">
         <LogoSecondary />
-        <div className="flex flex-col">
-          <div className="text-2xl font-medium text-black">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-3xl font-normal text-gray-900">
             Hi, {data?.firstName}. Let's get started.
-          </div>
-          <div className="text-2xl text-slate-500">
-            Get started by adding files about a nonprofit, grantee, or proposal.
-          </div>
+          </h1>
+          <p className="text-base text-gray-600">
+          Start by adding files about a nonprofit, grantee, or proposal. This AI tool is currently in beta, and we welcome your feedback as we work to enhance the experience.          </p>
         </div>
       </div>
 
-      <div className="mb-8 space-y-6 pr-4">
-        <div className="space-y-0">
-          <div className="text-lg font-medium text-black">Start with a file:</div>
+      <div className="mb-8 space-y-6">
+        <div className="space-y-2">
+          <div className="text-base font-semibold text-gray-900">Start with a file:</div>
 
-          <div className="space-y-0 divide-y divide-gray-100">
-            <div className="flex items-start gap-3 py-3 bg-none rounded-md">
+          <div className="space-y-0 divide-y divide-gray-200">
+            <div className="flex items-start gap-3 py-4">
               <label className="flex items-start gap-3 w-full cursor-pointer" onClick={(e) => e.preventDefault()}>
                 <input type="checkbox" className="sr-only" checked aria-label="RFPs" readOnly />
                 <div
                   aria-hidden
-                  className="h-8 w-8 flex-shrink-0 rounded flex items-center justify-center border bg-gray-300 border-gray-300"
+                  className="mt-0.5 h-5 w-5 flex-shrink-0 rounded flex items-center justify-center border-2 bg-cyan-500 border-cyan-500"
                 >
-                  <svg className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
                 <div className="flex-1">
-                  <div className="text-sm font-medium text-black">RFPs</div>
-                  <div className="mt-0.5 text-xs text-slate-500">
+                  <div className="text-sm font-semibold text-gray-900">RFPs</div>
+                  <div className="mt-1 text-sm text-gray-600">
                     Get research-based feedback on an uploaded RFP or add your own context stating
                     all the requirements to be met by proposals.
                   </div>
@@ -189,29 +200,34 @@ export function CreateComparativeSubject() {
               </label>
             </div>
 
-            <div className="flex items-start gap-3 py-3 bg-none rounded-md">
+            <div className="flex items-start gap-3 py-4">
               <label className="flex items-start gap-3 w-full cursor-pointer" onClick={(e) => e.preventDefault()}>
                 <input type="checkbox" className="sr-only" checked aria-label="Proposals" readOnly />
                 <div
                   aria-hidden
-                  className="h-8 w-8 flex-shrink-0 rounded flex items-center justify-center border bg-gray-300 border-gray-300"
+                  className="mt-0.5 h-5 w-5 flex-shrink-0 rounded flex items-center justify-center border-2 bg-cyan-500 border-cyan-500"
                 >
-                  <svg className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <svg className="h-3 w-3 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
                 <div className="flex-1">
-                  <div className="text-sm font-medium text-black">Proposals</div>
-                  <div className="mt-0.5 text-xs text-slate-500">Formal or informal proposals for funding from grantees.</div>
+                  <div className="text-sm font-semibold text-gray-900">Proposals</div>
+                  <div className="mt-1 text-sm text-gray-600">Formal or informal proposals for funding from grantees.</div>
                 </div>
               </label>
             </div>
           </div>
         </div>
 
-        <div className="m-1 flex flex-col gap-6">
+        <form onSubmit={onSubmit} className="flex flex-col gap-6">
           <div>
-            <div className="mb-2 text-sm font-semibold">Upload an RFP document (optional)</div>
+            <div className="mb-3 text-base font-semibold text-gray-900">Upload an RFP document (optional)</div>
+            <div className="mb-4 rounded-md bg-blue-50 border border-gray-200 px-4 py-2.5">
+              <p className="text-sm text-gray-700">
+                <span className="font-semibold">Note:</span> This is optional but if not uploaded, you must specify requirements below for comparison.
+              </p>
+            </div>
             <ComparativeFileUploadDropzone
               group="rfp"
               label="Drop your RFP file here, or click to browse"
@@ -220,9 +236,34 @@ export function CreateComparativeSubject() {
           </div>
 
           <div>
-            <div className="mb-2 flex items-center justify-between">
-              <div className="text-sm font-semibold">Upload proposal documents</div>
-              <div className="text-xs text-gray-500">{proposalFiles.length}/15 proposals</div>
+            <Textarea
+              placeholder="Specify requirements to be met by the proposals (e.g., budget, timeline, organization name, and key requirements)"
+              value={context}
+              onChange={(e) => {
+                const instructions = e.target.value;
+                setContext(instructions);
+                setContextValidation(validateInstructions(instructions));
+              }}
+              className="rounded-md border-gray-300"
+              rows={4}
+            />
+            {!rfpFile && context.trim() !== "" && !contextValidation.valid && (
+              <div className="mt-2 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+                <div className="font-medium mb-1">Your instructions are missing important pieces:</div>
+                <ul className="list-disc list-inside">
+                  {contextValidation.missing.map((m) => (
+                    <li key={m}>{m.replace(/_/g, " ")}</li>
+                  ))}
+                </ul>
+                <div className="mt-2 text-xs text-yellow-700">Add the missing items above or upload an RFP to proceed.</div>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <div className="text-base font-semibold text-gray-900">Upload proposal documents</div>
+              <div className="text-sm text-gray-500">{proposalFiles.length}/15 proposals</div>
             </div>
 
             <ComparativeFileUploadDropzone
@@ -232,36 +273,8 @@ export function CreateComparativeSubject() {
               onFilesChange={handleProposalFilesChange}
             />
           </div>
-        </div>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <div className="text-xs text-gray-500">
-            Note: Uploading an RFP is optional, but if you don't upload one you must provide the necessary requirements here so proposals can be compared against them.
-          </div>
-          <Textarea
-            placeholder="Specify requirements to be met by the proposals (e.g., budget, timeline, organization name, and key requirements)"
-            value={context}
-            onChange={(e) => {
-              const instructions = e.target.value;
-              setContext(instructions);
-              setContextValidation(validateInstructions(instructions));
-            }}
-            className="rounded-sm border-primary/40"
-          />
-
-          {!rfpFile && context.trim() !== "" && !contextValidation.valid && (
-            <div className="rounded-sm border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
-              <div className="font-medium mb-1">Your instructions are missing important pieces:</div>
-              <ul className="list-disc list-inside">
-                {contextValidation.missing.map((m) => (
-                  <li key={m}>{m.replace(/_/g, " ")}</li>
-                ))}
-              </ul>
-              <div className="mt-2 text-xs text-yellow-700">Add the missing items above or upload an RFP to proceed.</div>
-            </div>
-          )}
-
-          <div className="flex justify-center">
+          <div className="flex justify-center pt-2">
             <LoadingButton
               type="submit"
               disabled={!canCreate}
@@ -270,6 +283,7 @@ export function CreateComparativeSubject() {
               iconPlacement="right"
               icon={SendHorizontal}
               isLoading={loading || analysisLoading}
+              className="px-8 py-3 bg-gray-800 hover:bg-gray-800 text-white font-medium rounded-lg "
             >
               Create Analysis
             </LoadingButton>

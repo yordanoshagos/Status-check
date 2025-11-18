@@ -17,13 +17,7 @@ export function useSubscriptionPrompt() {
     api.me.get.useQuery();
 
   useEffect(() => {
-    console.log("useSubscriptionPrompt effect:", {
-      accessLoading,
-      userLoading,
-      hasChecked,
-      userInfo: userInfo ? { id: userInfo.id, isAdmin: userInfo.isAdmin } : null,
-      subscriptionAccess,
-    });
+ 
 
     // Don't check until we have the necessary data
     if (accessLoading || userLoading || hasChecked) {
@@ -32,7 +26,6 @@ export function useSubscriptionPrompt() {
 
     // Don't show if user data is not ready
     if (!userInfo) {
-      console.log("Early return - no user data");
       setHasChecked(true);
       return;
     }

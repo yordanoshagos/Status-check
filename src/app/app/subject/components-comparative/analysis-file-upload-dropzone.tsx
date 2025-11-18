@@ -135,7 +135,7 @@ export function ComparativeFileUploadDropzone({
                 ${sf.status === "error"
                   ? "border-red-200 bg-red-50 text-red-800"
                   : sf.status === "uploading"
-                  ? "border-blue-200 bg-blue-50 text-blue-800"
+                  ? "border-blue-200 bg-blue-400 text-blue-800"
                   : "border-green-200 bg-green-50 text-green-800"
                 }`}
               style={{ width: "100%" }}
@@ -159,13 +159,15 @@ export function ComparativeFileUploadDropzone({
       )}
       <div
         {...getRootProps()}
-        className={`cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-          isDragActive ? "border-blue-500 bg-blue-50" : "border-gray-300 bg-gray-50"
+        className={`cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
+          isDragActive ? "border-cyan-400 bg-cyan-50" : "border-gray-300 bg-white"
         }`}
       >
         <input {...getInputProps()} />
-        <Upload className="mx-auto mb-3 h-8 w-8 text-gray-400" />
-        <div className="mb-2 text-sm font-medium text-gray-900">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-orange-100">
+          <Upload className="h-6 w-6 text-orange-500" />
+        </div>
+        <div className="mb-1 text-sm font-medium text-gray-700">
           {label ?? defaultLabel}
         </div>
         <div className="text-xs text-gray-500">

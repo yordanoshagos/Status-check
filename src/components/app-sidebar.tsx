@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/sidebar";
 import { api } from "@/trpc/react";
 import { truncateOrganizationName } from "@/lib/utils/index";
-
+import type { ComparativeAnalysisListItem } from "@/services/django-api";
 
 type MenuItem = {
  title: string;
@@ -52,11 +52,38 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
  const pathname = usePathname();
  const { state } = useSidebar();
  const { data: recentSubjects } = api.subject.list.useQuery({ limit: 5 });
+ const [comparativeAnalyses, setComparativeAnalyses] = React.useState<ComparativeAnalysisListItem[]>([]);
+
 
 
  const isAdminRoute = pathname?.startsWith("/app/admin");
  const isPersonalWorkspace = user?.activeOrganization?.id === null;
 
+ React.useEffect(() => {
+   async function fetchComparative() {
+     try {
+       const response = await fetch("/api/analyze", {
+         method: "GET",
+         credentials: "include",
+         cache: "no-store",
+       });
+       
+       if (response.ok) {
+         const data = await response.json();
+         const sorted = data
+           .sort((a: ComparativeAnalysisListItem, b: ComparativeAnalysisListItem) => 
+             new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+           )
+           .slice(0, 5);
+         setComparativeAnalyses(sorted);
+       }
+     } catch (error) {
+       console.error("Failed to fetch comparative analyses:", error);
+     }
+   }
+
+   fetchComparative();
+ }, []);
 
  const userData = {
    name: user?.name ?? "Loading...",
@@ -70,24 +97,43 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
      { title: "All", url: "/app/subject/list", icon: FileText, isActive: pathname === "/app/subject/list" },
      { title: "New", url: "/app", icon: Plus, isActive: pathname === "/app" },
    ];
-
+  
+   const recentItems: Array<{ title: string; url: string; isActive: boolean; type: 'single' | 'comparative' }> = [];
 
    if (recentSubjects?.length) {
+     recentSubjects.forEach((subject: any) => {
+       recentItems.push({
+         title: `${subject.title || `Analysis ${subject.id.slice(0, 8)}`}`,
+         url: `/app/subject/${subject.id}`,
+         isActive: pathname === `/app/subject/${subject.id}`,
+         type: 'single',
+       });
+     });
+   }
+   
+   if (comparativeAnalyses.length) {
+     comparativeAnalyses.forEach((analysis) => {
+       recentItems.push({
+         title: `${analysis.title || `Analysis ${analysis.id.slice(0, 8)}`} (Comparative)`,
+         url: `/app/comparative/analysis/${analysis.id}`,
+         isActive: pathname === `/app/comparative/analysis/${analysis.id}`,
+         type: 'comparative',
+       });
+     });
+   }
+
+   if (recentItems.length > 0) {
      items.push({
        title: "Recent",
        url: "#",
        icon: Clock,
-       items: recentSubjects.map((subject: any) => ({
-         title: subject.title || `Analysis ${subject.id.slice(0, 8)}`,
-         url: `/app/subject/${subject.id}`,
-         isActive: pathname === `/app/subject/${subject.id}`,
-       })),
+       items: recentItems.slice(0, 10), 
      });
    }
 
 
    return items;
- }, [recentSubjects, pathname]);
+ }, [recentSubjects, comparativeAnalyses, pathname]);
 
 
  const organizationNavItems = React.useMemo((): MenuItem[] => {

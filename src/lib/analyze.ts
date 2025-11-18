@@ -109,7 +109,6 @@ export async function submitAnalysis(formData: FormData) {
   try {
     const response = await fetch(`/api/analyze`, { 
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: formData,
       credentials: "include",
     });

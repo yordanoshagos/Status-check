@@ -32,7 +32,6 @@ function ArchiveButton({ subjectId }: { subjectId: string }) {
   const utils = api.useUtils();
   const archiveMutation = api.subject.archive.useMutation({
     onSuccess: async () => {
-      // Invalidate the subject list to refresh the table
       await utils.subject.list.invalidate();
       toast.success("Archived ✔️");
     },
@@ -61,14 +60,16 @@ export const columns = [
     cell: (props) => {
       const subject = props.row.original;
       const title = props.getValue() || `Analysis ${subject.id.slice(0, 8)}`;
+      const truncatedTitle = title.length > 35 ? `${title.slice(0, 35)}...` : title;
 
       return (
         <div className="flex flex-col space-y-1">
           <Link
             href={`/app/subject/${subject.id}`}
             className="font-medium text-foreground hover:text-primary hover:underline"
+            title={title}
           >
-            {title}
+            {truncatedTitle}
           </Link>
           {subject.context && (
             <div className="line-clamp-2 text-sm text-muted-foreground">
@@ -85,6 +86,7 @@ export const columns = [
     header: "Documents",
     cell: (props) => {
       const documents = props.getValue();
+      const subject = props.row.original;
 
       if (!documents || documents.length === 0) {
         return (
@@ -97,12 +99,21 @@ export const columns = [
 
       return (
         <div className="space-y-1">
-          {documents.slice(0, 2).map((doc, index) => (
-            <div key={index} className="flex items-center gap-2 text-sm">
-              <FileText className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="truncate text-foreground">{doc.name}</span>
-            </div>
-          ))}
+          {documents.slice(0, 2).map((doc, index) => {
+            const truncatedName = doc.name.length > 35 ? `${doc.name.slice(0, 35)}...` : doc.name;
+            return (
+              <div key={index} className="flex items-center gap-2 text-sm">
+                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
+                <Link
+                  href={`/app/subject/${subject.id}`}
+                  className="text-foreground hover:text-primary hover:underline"
+                  title={doc.name}
+                >
+                  {truncatedName}
+                </Link>
+              </div>
+            );
+          })}
           {documents.length > 2 && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <div className="h-3.5 w-3.5" />

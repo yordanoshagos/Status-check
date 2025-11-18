@@ -312,7 +312,7 @@ export default function AnalysisClient({ analysisData, loading }: AnalysisClient
         index = index + 1;
         if (index >= loadingSteps.length) index = 0;
         scheduleNext();
-      }, step?.duration ?? 3000);
+      }, step?.duration ?? 1000);
     };
 
     scheduleNext();
@@ -466,14 +466,23 @@ export default function AnalysisClient({ analysisData, loading }: AnalysisClient
   if (!analysisData || proposals.length === 0) {
     return (
       <div className="flex-1 p-4 bg-white flex items-center justify-center">
-        <div className="text-center text-gray-600">
-          <p>No analysis data available.</p>
-          <Button
-            onClick={() => router.push('/app/comparative/create')}
-            className="mt-4"
-          >
-            Start New Analysis
-          </Button>
+        <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted py-20 px-8 max-w-[500px]">
+          <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+              <SparklesIcon className="h-10 w-10 text-muted-foreground" />
+            </div>
+            <h3 className="mt-4 text-lg font-semibold">No Comparative Analysis Found</h3>
+            <p className="mb-4 mt-2 text-sm text-muted-foreground">
+              You haven't created any comparative analysis yet. Get started by creating your first comparative analysis to compare multiple proposals.
+            </p>
+            <Button
+              onClick={() => router.push('/app/comparative/create')}
+              className="flex items-center gap-2"
+            >
+              <SparklesIcon className="h-4 w-4" />
+              Create Comparative Analysis
+            </Button>
+          </div>
         </div>
       </div>
     );
